@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+	        <GenerateDocumentationFile>true</GenerateDocumentationFile>	  
+    <Authors>Scott Herrmann</Authors>	  
+    <Version>0.0.9.0</Version>	  
+    <Company>SlugEnt</Company>	  
+    <Description>Provides multithreading task scheduling components for an application.  This is a rename of SlugEnt.ProcessQueue.</Description>	  
+    <Copyright>Scott Herrmann 2021</Copyright>	  
+    <RepositoryUrl>https://github.com/SlugEnt/ProcessQueueManager</RepositoryUrl>	  
+    <RepositoryType>git</RepositoryType>	  
+    <PackageReleaseNotes>Net 10 Upgrade Only</PackageReleaseNotes>	  
+    <AssemblyName>SlugEnt.$(MSBuildProjectName)</AssemblyName>	  
+    <RootNamespace>SlugEnt.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>	  
+    <Title>Crude Multi-Tasking Scheduling Engine</Title>	  
+    <PackageReadmeFile>README.md</PackageReadmeFile>	  
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+	    
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<DocumentationFile></DocumentationFile>
+	</PropertyGroup>
+
+	    
+    <ItemGroup>
+      <None Include="..\..\README.md">
+        <Pack>True</Pack>
+        <PackagePath>\</PackagePath>
+      </None>
+    </ItemGroup>
+	
+
+	<ItemGroup>
+    <PackageReference Include="Colorful.Console" Version="1.2.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
+    <PackageReference Include="Slugent.DayTimeInterval" Version="1.0.0-alpha-0003b" />
+    <PackageReference Include="SlugEnt.TimeUnit" Version="2.0.0" />
+    <PackageReference Include="SmartThreadPool.NetCore" Version="2.3.0" />
+  </ItemGroup>
+
+</Project>
