@@ -5,7 +5,7 @@ using ProcessQueueManager.DatetimeProvider;
 
 [assembly: InternalsVisibleTo("Test_ConcurrentEngine")]
 
-namespace SlugEnt.ProcessQueueManager
+namespace SlugEnt.ConcurrentEngineQueue
 {
     /// <summary>
     /// A job that is run periodically.  A job should be very short lived.  If the job needs to run for more than a second or 2, it should spawn a task to perform its main processing.
@@ -89,12 +89,14 @@ namespace SlugEnt.ProcessQueueManager
 
 
         /// <summary>
-        /// Constructor
+        /// Constructor with allowed interval and check interval.  This is the most common constructor to use, as it allows you to specify the time window that the job is allowed to run in and how often it should check to see if it should run.
         /// </summary>
-        /// <param name="name">Job Name</param>
-        /// <param name="methodToRun">The method that should be run</param>
-        /// <param name="allowedInterval">The DayTimeInterval that the job is allowed to run within</param>
-        /// <param name="checkInterval">How often the job should be run.  So the time between one run ending and the next starting.</param>
+        /// <param name="name"></param>
+        /// <param name="methodToRun"></param>
+        /// <param name="allowedInterval"></param>
+        /// <param name="checkInterval"></param>
+        /// <param name="addTaskMethod"></param>
+        /// <param name="logger"></param>
         public PeriodicJob(string name,
                            Func<Action<ProcessingTask>, bool> methodToRun,
                            DayTimeInterval allowedInterval,

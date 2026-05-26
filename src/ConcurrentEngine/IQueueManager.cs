@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace SlugEnt.ProcessQueueManager
+namespace SlugEnt.ConcurrentEngineQueue
 {
 	/// <summary>
 	/// Represents a queue that can process tasks in a multi-threaded manner

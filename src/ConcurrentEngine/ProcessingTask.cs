@@ -5,12 +5,15 @@ using Console = Colorful.Console;
 
 [assembly: InternalsVisibleTo("Test_ConcurrentEngine")]
 
-namespace SlugEnt.ProcessQueueManager
+namespace SlugEnt.ConcurrentEngineQueue
 {
     /// <summary>
     /// A single process that is to be executed.
     /// </summary>
     public class ProcessingTask : IProcessingTask {
+		/// <summary>
+		/// Represents a unique identifier value used for distinguishing instances or operations.
+		/// </summary>
 		public static long _uniqueID = 0;
 
 		/// <summary>

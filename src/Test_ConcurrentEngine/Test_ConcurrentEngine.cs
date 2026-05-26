@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 using SlugEnt;
-using SlugEnt.ProcessQueueManager;
+using SlugEnt.ConcurrentEngineQueue;
 using System;
 using System.Threading;
 

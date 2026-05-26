@@ -1,5 +1,5 @@
 ﻿using NUnit.Framework;
-using SlugEnt.ProcessQueueManager;
+using SlugEnt.ConcurrentEngineQueue;
 
 namespace Test_ConcurrentEngine
 {

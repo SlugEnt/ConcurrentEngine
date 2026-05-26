@@ -1,4 +1,4 @@
-﻿namespace SlugEnt.ProcessQueueManager
+﻿namespace SlugEnt.ConcurrentEngineQueue
 {
     /// <summary>
     /// The status' the engine can be in.

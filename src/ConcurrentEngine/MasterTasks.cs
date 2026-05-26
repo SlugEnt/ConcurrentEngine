@@ -3,18 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SlugEnt.ProcessQueueManager;
+using SlugEnt.ConcurrentEngineQueue;
 
-namespace SlugEnt.ProcessQueueManager;
+namespace SlugEnt.ConcurrentEngineQueue;
 
 /// <summary>
 /// A Dictionary of Tasks.  Provides more advanced capabilities to clone and add.
 /// </summary>
 public class MasterTasks : Dictionary<int, ProcessingTask>
 {
+    /// <summary>
+    /// Constructor
+    /// </summary>
     public MasterTasks() : base() { }
 
 
+    /// <summary>
+    /// Adds a task to the task list
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="id"> Id of the task</param>
+    /// <param name="speed">How fast the task typically runs in</param>
+    /// <param name="methodToRun">What method is to be run when the task is executed.</param>
     public void Add<T>(T id,
                        EnumProcessingTaskSpeed speed,
                        Func<Object, bool> methodToRun) where T : Enum
@@ -32,6 +42,14 @@ public class MasterTasks : Dictionary<int, ProcessingTask>
     }
 
 
+    /// <summary>
+    /// Copies an existing task and creates a new instance of it with the same method and speed, but with a new payload.  This is used to create new tasks to be added to the processing queues based on the master task definitions.
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="id"></param>
+    /// <param name="payload"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException"></exception>
     public ProcessingTask Clone<T>(T id,
                                    Object payload) where T : Enum
     {

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using SlugEnt;
-using SlugEnt.ProcessQueueManager;
+using SlugEnt.ConcurrentEngineQueue;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -30,6 +30,10 @@ namespace Sample.ConcurEngine
 		}
 
 
+		/// <summary>
+		/// In this  sample, we create 8 tasks and 4 jobs.  Each of the jobs does one or more tasks.  The tasks are defined as methods later in this file.
+		/// 
+		/// </summary>
         private static void Example_New () {
             ConcurrentEngine concurrentEngine = new ConcurrentEngine();
 			
@@ -61,67 +65,44 @@ namespace Sample.ConcurEngine
 
 			// Single call method:
 			concurrentEngine.AddNewJob("Eat Breakfast", JobMethod_EatBreakfast, "2am","10pm","1m");
+            concurrentEngine.AddNewJob("Do Dinner",
+                                       JobMethod_Dinner,
+                                       "3pm",
+                                       "8pm",
+                                       "1m");
 
-			while (true) {Thread.Sleep(1000);}
+            while (true) {Thread.Sleep(1000);}
 			concurrentEngine.Stop();
 
         }
 
 
-
-		private static void Example_Old () {
-            // Create list of Master Tasks
-			string[] taskIds = new[] { "Take Out Garbage", "Wash Dishes", "Clean Car", "Wash Laundry", "Dry Laundry", "Fold Laundry", "Make Dinner" };
-
-            // Load tasks into Task Table
-            List<ProcessingTask> masterTasks = new List<ProcessingTask>();
-            int i = 0;
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Fast, TaskTakeOutGarbage));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Slow, TaskWashDishes));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Moderate, TaskWashCar));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Fast, TaskLaundryWashed));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Slow, TaskLaundryDried));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Slow, TaskLaundryFolder));
-            masterTasks.Add(ProcessingTask.CreateReferenceTask(taskIds[i], i++, EnumProcessingTaskSpeed.Moderate, TaskDinner));
-
-
-            // Start the Queue Engine for short fast processes
-            QueueManager fastQueue = new QueueManager("Fast", 7);
-
-            _ = Task.Run(() => fastQueue.Start());
-
-            string name = "Jerry Seinfeld";
-            //while ( true ) {
-            for (i = 0; i < 10; i++)
-            {
-                foreach (ProcessingTask processingTask in masterTasks)
-                {
-                    ProcessingTask t = processingTask.CloneTask(name);
-                    fastQueue.AddTask(t);
-
-                    //t.Execute();
-                }
-            }
-
-            Console.WriteLine("Items in Queue: {0}", fastQueue.QueueCount, Color.DarkCyan);
-
-            while (fastQueue.HasItemsInQueue)
-            {
-                Console.WriteLine("Main Thread sleeping - still items in fast queue", Color.Yellow);
-                Thread.Sleep(2000);
-            }
-
-            int j = 0;
-
-		}
-
-
-
-		public static bool JobMethod_DoChores (Action<ProcessingTask> addTaskMethod) {
+        /// <summary>
+        /// Defines a sample job - for doing chores.  It does 3 tasks inside of it - washing the car, taking out the garbage and drying the laundry.  Each time this job is run, it creates new instances of these tasks and adds them to the engine to be processed.
+        /// </summary>
+        /// <param name="addTaskMethod"></param>
+        /// <returns></returns>
+        public static bool JobMethod_DoChores (Action<ProcessingTask> addTaskMethod) {
             ProcessingTask task = _masterTasks.Clone(EnumTaskIDs.WashCar,"Porsche");
             addTaskMethod(task);
-			return true;
+
+            ProcessingTask task2 = _masterTasks.Clone(EnumTaskIDs.DryLaundry, "Dry the Laundry");
+			addTaskMethod(task2);
+
+            ProcessingTask task3 = _masterTasks.Clone(EnumTaskIDs.TakeOutGarbage, "Take out all garbage");
+            addTaskMethod(task3);
+
+            return true;
         }
+
+
+        public static bool JobMethod_Dinner(Action<ProcessingTask> addTaskMethod)
+        {
+            ProcessingTask task = _masterTasks.Clone(EnumTaskIDs.EatDinner, "Eat Dinner");
+            addTaskMethod(task);
+            return true;
+        }
+
 
 
         public static bool JobMethod_EatBreakfast (Action<ProcessingTask> addTaskMethod) {

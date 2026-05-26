@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Console = Colorful.Console;
 
-namespace SlugEnt.ProcessQueueManager
+namespace SlugEnt.ConcurrentEngineQueue
 {
 	/// <summary>
 	/// A processing queue that can run 1..n tasks in parallel.  It will have a maximum run time, after which any task that exceeds will be killed.
@@ -28,6 +28,17 @@ namespace SlugEnt.ProcessQueueManager
 		/// </summary>
 		public string Name { get; set; }
 
+        /// <summary>
+        /// This sets the Queue sleep time.  You should set this to a value that represents how often you want the queue to check to see
+        /// if any tasks need to run.  If your minimum job time is 1min then setting this to 30 seconds is probably good.  It just depends on how
+        /// often you want it to check to see if anything needs to run.  Default 5 nseconds.
+        /// </summary>
+        public int QueueSleepTime { get; set; } = 5000;
+
+		/// <summary>
+		/// This is only useful for debugging.  Writes the Queue Name to Console, so you can tell when it was processed.
+		/// </summary>
+        public bool DisplayQueueProcessingMarkers { get; set; } = false;
 
 		/// <summary>
 		/// The maximum number of tasks that can be run simultaneously in a parallel manner.
@@ -80,11 +91,12 @@ namespace SlugEnt.ProcessQueueManager
 		/// </summary>
 		public bool IsReadyToReceiveTasks { get; set; }
 
-		/// <summary>
-		/// Constructor
-		/// </summary>
-		/// <param name="name"></param>
-		public QueueManager (string name, int maxParallelTasksCount) { 
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="maxParallelTasksCount">Maximum number of tasks that this queue can execute at once.</param>
+        public QueueManager (string name, int maxParallelTasksCount) { 
 			Name = name;
 			MaxParallelTasksCount = maxParallelTasksCount;
 		}
@@ -112,8 +124,11 @@ namespace SlugEnt.ProcessQueueManager
                         if ( waitingTasks.TryDequeue(out ProcessingTask processingTask) ) { _ = ExecuteTask(processingTask); }
                     }
                 }
-                Console.Write(Name[0], Color.DarkOrange);
-                Thread.Sleep(50);
+
+                // Display the Queue Name if we want to see when the queue is processing Really only needed for debugging, but it can be useful to see when the queue is processing.
+                if (DisplayQueueProcessingMarkers)
+					Console.Write(Name[0..5], Color.DarkOrange);
+                Thread.Sleep(QueueSleepTime);
 
 			}
 		}
